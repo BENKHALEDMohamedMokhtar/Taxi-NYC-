@@ -1,0 +1,18 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Taxi NYC{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'estimation/site.css' %}">
+    <link rel="stylesheet" href="{% static 'estimation/home.css' %}">
+    <link rel="stylesheet" href="{% static 'estimation/project.css' %}">
+    {% block styles %}{% endblock %}
+</head>
+<body class="{% block body %}home{% endblock %}">
+{% include 'estimation/header.html' %}
+<main>{% block content %}{% endblock %}</main>
+<footer class="wrap end"><a href="{% url 'home' %}">Taxi NYC</a> <span>Taxis jaunes · Janvier – avril 2024</span></footer>
+</body>
+</html>

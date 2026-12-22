@@ -1,0 +1,29 @@
+{% extends 'estimation/base.html' %}
+{% load static %}
+{% block title %}{{ axe.titre|default:"Modèles" }}, Taxi NYC{% endblock %}
+{% block body %}catalog{% endblock %}
+{% block content %}
+<div class="page-head">
+    {% if axe %}<nav class="crumb" aria-label="Fil d’Ariane"><a href="{% url 'models' %}">Tous les axes</a></nav>{% endif %}
+    <h1>{{ axe.titre|default:"Modèles" }}</h1>
+    <p>{% if axe %}{{ axe.description }}{% else %}Choisis un axe d’analyse pour voir ses modèles et les tester.{% endif %}</p>
+</div>
+{% if axe %}
+<div class="doors">
+    {% for m in axe.modeles %}
+    <article class="door door-{{ m.visuel|default:'courbe' }}"{% if m.url == 'estimate' %} style="view-transition-name:svr"{% elif m.url == 'cluster' %} style="view-transition-name:kmeans"{% endif %}>
+        {% if m.panneau %}{% include m.panneau %}{% else %}
+        <h2>{{ m.titre }}</h2>
+        <p>{{ m.description }}</p>
+        <p class="kind">{{ m.nom }}, {{ m.type|lower }}</p>
+        {% include 'estimation/visual.html' %}
+        <a class="button{% if m.visuel != 'groupes' %} dark{% endif %}" href="{% url m.url %}">Tester le {{ m.nom }}</a>
+        {% endif %}
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+{% include 'estimation/axes.html' %}
+{% endif %}
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'estimation/catalog.js' %}"></script>{% endblock %}

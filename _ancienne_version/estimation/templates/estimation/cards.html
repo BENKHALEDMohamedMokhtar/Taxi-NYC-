@@ -1,0 +1,23 @@
+<div class="cards">
+                {% for m in axe.modeles %}
+                <a class="model {{ m.visuel }}" href="{% url m.url %}">
+                    <div class="meta"><b>{{ m.nom }}</b> {{ m.type }}</div>
+                    <h3>{{ m.titre }}</h3>
+                    <p>{{ m.description }}</p>
+                    <strong>Tester le modèle <span aria-hidden="true">→</span></strong>
+                    {% if m.visuel == 'courbe' %}
+                    <svg viewBox="0 0 150 110" aria-hidden="true">
+                        <path d="M4 96 Q38 91 54 62 T96 43 T146 9V106H4Z" fill="#fff3cb"/>
+                        <path d="M4 96 Q38 91 54 62 T96 43 T146 9" fill="none" stroke="#e49e00" stroke-width="3"/>
+                        <path d="M12 82h.1M29 97h.1M35 69h.1M57 76h.1M65 40h.1M84 55h.1M104 30h.1M115 47h.1M131 14h.1" stroke="#254c40" stroke-width="7" stroke-linecap="round"/>
+                    </svg>
+                    {% elif m.visuel == 'groupes' %}
+                    <svg viewBox="0 0 150 110" stroke-width="9" stroke-linecap="round" aria-hidden="true">
+                        <path stroke="#1b6556" d="M34 19h.1M60 13h.1M48 29h.1M71 32h.1M23 34h.1M39 47h.1M58 45h.1"/>
+                        <path stroke="#ffbd18" d="M97 28h.1M118 37h.1M132 48h.1M104 48h.1M87 52h.1M112 64h.1M137 30h.1"/>
+                        <path stroke="#70ae9d" d="M41 79h.1M60 69h.1M77 80h.1M58 88h.1M87 97h.1M40 98h.1M92 72h.1"/>
+                    </svg>
+                    {% endif %}
+                </a>
+                {% endfor %}
+            </div>

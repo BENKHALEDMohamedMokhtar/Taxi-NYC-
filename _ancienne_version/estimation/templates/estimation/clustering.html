@@ -1,0 +1,25 @@
+{% extends 'estimation/tool.html' %}
+{% block result %}
+
+                <h2 id="resultat-titre">Groupe de la course</h2>
+                {% if model_error %}
+                    <p class="result-status" role="alert">{{ model_error }}</p>
+                {% elif result %}
+                    <div role="status" tabindex="-1" autofocus>
+                        <p class="amount">{{ result.group }} <small>/ 3</small></p>
+                        <p class="cluster-name">{{ result.name }}</p>
+                    </div>
+                    <dl class="cluster-metrics">
+                        <div><dt>Revenu chauffeur</dt><dd>{{ result.revenue|floatformat:2 }} $</dd></div>
+                        <div><dt>Revenu par minute</dt><dd>{{ result.revenu_par_minute|floatformat:2 }} $/min</dd></div>
+                        <div><dt>Revenu par mile</dt><dd>{{ result.revenu_par_mile|floatformat:2 }} $/mi</dd></div>
+                        <div><dt>Vitesse moyenne</dt><dd>{{ result.vitesse_mph|floatformat:1 }} mi/h</dd></div>
+                    </dl>
+                    {% if result.out_of_bounds %}
+                        <p class="estimate-note">Au moins une valeur sort de la plage utilisée pour entraîner le modèle. Le groupe indiqué est celui dont le centre est le plus proche.</p>
+                    {% endif %}
+                {% else %}
+                    <p class="amount placeholder" aria-hidden="true">—</p>
+                    <p class="result-status">Le groupe s’affichera après le calcul.</p>
+                {% endif %}
+{% endblock %}

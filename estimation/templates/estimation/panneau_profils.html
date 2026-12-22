@@ -1,0 +1,8 @@
+<h2>À quel profil ressemble-t-elle&nbsp;?</h2>
+<p>Le K-means range une course terminée dans l’un de ses trois groupes, selon sa vitesse et ce qu’elle rapporte.</p>
+{% if groups %}
+<ul class="shares">
+    {% for g in groups %}<li class="g{{ g.group }}" style="--share:{{ g.share }}"><b>{{ g.share }}&nbsp;%</b><span>{{ g.name }}<small>{{ g.vitesse_mph|floatformat:0 }} mi/h en moyenne</small></span><i></i></li>{% endfor %}
+</ul>
+{% endif %}
+<a class="button" href="{% url 'cluster' %}">Trouver le profil</a>

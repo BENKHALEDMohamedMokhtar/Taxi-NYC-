@@ -1,0 +1,54 @@
+{% extends 'estimation/base.html' %}
+{% block body %}tool{% endblock %}
+{% block title %}{% if svr %}Estimation SVR{% else %}Groupes K-means{% endif %} — Taxi NYC{% endblock %}
+{% block content %}
+<div class="wrap directory">
+    <nav class="crumb"><a href="{% url 'models' %}">Modèles</a> / <a href="{% url 'axis' 'finance' %}">Finance</a> / {% if svr %}SVR{% else %}K-means{% endif %}</nav>
+    <header class="banner">
+        <div class="kicker">{% if svr %}SVR · Régression{% else %}K-means · Clustering{% endif %}</div>
+        <h1>{% if svr %}Estimation du prix{% else %}Profils de courses{% endif %}<span>.</span></h1>
+        <p>{% if svr %}Renseigne ton trajet pour estimer le montant total en dollars.{% else %}Découvre à quel groupe appartient ta course à partir de sa vitesse et de ses revenus.{% endif %}</p>
+    </header>
+    <div class="workspace">
+        <section class="panel" id="trajet">
+            <div class="form-title"><h2>{% if svr %}Ton trajet{% else %}Course terminée{% endif %}</h2>
+                <a href="?exemple=1#trajet">Charger un exemple</a>
+            </div>
+            <form method="post" action="{% if svr %}{% url 'estimate' %}{% else %}{% url 'cluster' %}{% endif %}">
+                {% csrf_token %}
+                {% if form.errors %}<p class="form-error" role="alert">Vérifie les champs indiqués ci-dessous.</p>{% endif %}
+                <div class="form-grid">
+                    {% for field in form.visible_fields %}
+                    {% if field.field.widget.input_type != 'checkbox' %}
+                    <div class="field{% if field.name == 'pickup' or field.name == 'fare' %} field-wide{% endif %}">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}
+                        {% if field.name == 'distance' %}<span>mi</span>{% elif field.name == 'duration' %}<span>min</span>{% elif not svr %}<span>USD</span>{% endif %}</label>
+                        {{ field }}{{ field.errors }}
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                {% if svr %}
+                <fieldset>
+                    <legend>Aéroports</legend>
+                    <div class="check-grid">
+                    <label>{{ form.airport_pickup }} Départ à l’aéroport</label>
+                    <label>{{ form.airport_dropoff }} Arrivée à l’aéroport</label>
+                    </div>
+                </fieldset>
+                {% else %}
+                <p class="field-note">Si le pourboire ou les suppléments sont nuls, laisse ces champs vides.</p>
+                {% endif %}
+                <button type="submit">{% if svr %}Estimer le montant{% else %}Classer la course{% endif %} <span aria-hidden="true">→</span></button>
+            </form>
+        </section>
+        <div class="output">
+        <aside class="estimate" id="resultat" aria-labelledby="resultat-titre">
+            <div class="ticket"><span>Taxi NYC</span><span>{% if svr %}SVR{% else %}K-means{% endif %}</span></div>
+            {% block result %}{% endblock %}
+        </aside>
+        <a class="switch" href="{% if svr %}{% url 'cluster' %}{% else %}{% url 'estimate' %}{% endif %}">{% if svr %}Classer une course avec K-means{% else %}Estimer un prix avec SVR{% endif %} →</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

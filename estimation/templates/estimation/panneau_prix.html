@@ -1,0 +1,11 @@
+<h2>Combien va coûter ta course&nbsp;?</h2>
+<p>Le SVR estime le total à partir de 12 informations sur le trajet. Sur {{ measured.trips|floatformat:"0g" }} vraies courses tirées au hasard, il tombe à {{ measured.tolerance }}&nbsp;$ près dans {{ measured.within|floatformat:1 }}&nbsp;% des cas.</p>
+{% if ride %}
+<div class="taste">
+    <div class="mini-meter"><i class="led" data-led="taste" data-ghost="88.88">{{ ride.final|floatformat:"2u" }}</i><span>$</span></div>
+    <label for="taste">Distance <output for="taste">6 miles</output></label>
+    <input class="range" id="taste" type="range" min="1" max="60" value="60">
+</div>
+{% endif %}
+<a class="button dark" data-svr-link href="{% url 'estimate' %}">Estimer un prix</a>
+{% if ride %}{{ ride|json_script:"ride-data" }}{% endif %}

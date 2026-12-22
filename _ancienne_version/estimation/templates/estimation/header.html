@@ -1,0 +1,16 @@
+<header class="masthead">
+    <div class="wrap masthead-inner">
+        <a href="{% url 'home' %}" class="wordmark" aria-label="Taxi NYC, accueil">
+            <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            Taxi NYC
+        </a>
+        <nav class="main-nav" aria-label="Navigation principale">
+            <a href="{% url 'home' %}" {% if current == 'home' %}aria-current="page"{% endif %}>Accueil</a>
+            <a href="{% url 'models' %}" {% if current != 'home' %}aria-current="page"{% endif %}>Modèles</a>
+        </nav>
+        <a class="sample-link" href="https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/></svg>
+            Données NYC TLC <span aria-hidden="true">↗</span>
+        </a>
+    </div>
+</header>

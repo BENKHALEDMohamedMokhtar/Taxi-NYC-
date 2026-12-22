@@ -1,0 +1,93 @@
+{% extends 'estimation/base.html' %}
+{% load static %}
+{% block title %}Taxi NYC, New York au compteur{% endblock %}
+{% block body %}home{% endblock %}
+{% block head %}<script>
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const root = document.documentElement;
+    root.classList.add('live');
+    // Si l’animation ne démarre pas, la page revient à sa version statique.
+    setTimeout(() => root.classList.contains('ready') || root.classList.remove('live'), 12000);
+}
+</script>
+<link rel="preload" as="image" href="{% static 'estimation/img/jour.webp' %}">{% endblock %}
+{% block content %}
+<div class="journey" id="trajet">
+  <div class="stage" data-img="{% static 'estimation/img/' %}" data-trips="{% static 'estimation/trips.bin' %}">
+    <canvas class="ride" aria-hidden="true"></canvas>
+    <canvas class="cloud" aria-hidden="true"></canvas>
+    <div class="ticks" aria-hidden="true"></div>
+    <div class="tip" aria-hidden="true"></div>
+
+    <section class="hero">
+        <div class="hero-copy">
+            <h1><span class="line"><span>New York</span></span> <span class="line"><span>au compteur</span></span></h1>
+            <div class="invite"><p class="moving">Monte dans un taxi jaune. {% if ride %}Pendant le trajet, notre modèle calcule le prix de ta course en direct.{% else %}Découvre la ville avant de tester nos modèles.{% endif %}</p>
+            <p class="still">Notre équipe explore les courses des taxis jaunes de New York, axe par axe.</p>
+            <div class="actions">
+                <a class="button moving" id="start" href="#axes">Démarrer la course</a>
+                <a class="quiet" href="{% url 'models' %}">Voir les modèles</a>
+            </div></div>
+        </div>
+        <div class="hero-still" aria-hidden="true">
+            <img src="{% static 'estimation/img/jour.webp' %}" alt="" width="1536" height="1024">
+            <img src="{% static 'estimation/img/taxi.webp' %}" alt="" width="1536" height="1024">
+        </div>
+    </section>
+
+    <ol class="stops" aria-label="Arrêts du trajet">
+        <li><h2>Empire State Building</h2><p>À New York, seuls les taxis jaunes peuvent prendre des passagers qui les hèlent dans la rue partout en ville.</p></li>
+        <li><h2>Statue de la Liberté</h2><p>Sur un taxi jaune, le numéro de licence figure sur le toit et les côtés. On le retrouve aussi sur le reçu.</p></li>
+        <li><h2>Flatiron Building</h2><p>Au tarif standard, le compteur avance avec la distance au-dessus de 12 mph. Dans les bouchons, c’est le temps qui compte.</p></li>
+        <li><h2>Times Square</h2><p>Au tarif standard, les courses de nuit entre 20 h et 6 h incluent un supplément de 1 dollar.</p></li>
+        <li><h2>Pont de Brooklyn</h2><p>Un pourboire en espèces ne figure pas dans les données de la ville. Une valeur à zéro ne signifie donc pas toujours que le chauffeur n’a rien reçu.</p></li>
+    </ol>
+
+    {% if ride %}
+    <div class="chapters">
+        <section>
+            <h2>Ta course a rejoint les vraies</h2>
+            <p>{{ ride.miles }} miles en {{ ride.minutes }} minutes&nbsp;: {{ ride.final|floatformat:2 }}&nbsp;$. Chaque point autour d’elle est un trajet réel de 2024, placé selon sa distance et le prix que le SVR lui donne.</p>
+            <p class="hint">Survole un point pour lire son trajet.</p>
+        </section>
+        <section>
+            <h2>À distance égale, le temps se paie</h2>
+            <p>Pour 3 miles, le modèle passe de {{ ride.fast|floatformat:2 }}&nbsp;$ en 10 minutes à {{ ride.slow|floatformat:2 }}&nbsp;$ en 30 minutes. Le plateau vers 100&nbsp;$ échappe à la règle&nbsp;: ce sont surtout des courses au forfait JFK.</p>
+        </section>
+        <section>
+            <h2>Vingt-quatre heures en taxi</h2>
+            <p>Les mêmes trajets, rangés par heure de départ. Le cercle s’éclaircit vers 4&nbsp;h du matin et se remplit à partir de 16&nbsp;h.</p>
+        </section>
+    </div>
+    {% endif %}
+
+    <div class="meter-bar"{% if not ride %} hidden{% endif %}>
+        <div class="flag" aria-hidden="true"><b>Libre</b><b>Occupé</b></div>
+        <div class="read price"><span>Prix&nbsp;($)</span><i class="led" data-led="price" data-ghost="88.88">0.00</i></div>
+        <div class="read"><span>Miles</span><i class="led" data-led="miles" data-ghost="8.8">0.0</i></div>
+        <div class="read"><span>Minutes</span><i class="led" data-led="minutes" data-ghost="88">0</i></div>
+        <nav class="route" aria-label="Aller à un arrêt"><i class="route-fill"></i>
+            <button type="button"><span>Empire State</span></button>
+            <button type="button"><span>Liberté</span></button>
+            <button type="button"><span>Flatiron</span></button>
+            <button type="button"><span>Times Square</span></button>
+            <button type="button"><span>Brooklyn</span></button>
+            <button type="button"><span>Données</span></button>
+        </nav>
+    </div>
+  </div>
+</div>
+
+<section class="axes" id="axes" aria-labelledby="axes-titre">
+    <div class="axes-head">
+        <h2 id="axes-titre">Nos axes d’analyse</h2>
+        <p>Chaque axe a ses propres modèles. Choisis-en un pour les voir et les tester.</p>
+    </div>
+    {% include 'estimation/axes.html' %}
+</section>
+{% if ride %}{{ ride|json_script:"ride-data" }}{% endif %}
+{% endblock %}
+{% block scripts %}
+<script defer src="{% static 'estimation/vendor/ScrollTrigger.min.js' %}"></script>
+<script type="module" src="{% static 'estimation/home.js' %}"></script>
+{% endblock %}

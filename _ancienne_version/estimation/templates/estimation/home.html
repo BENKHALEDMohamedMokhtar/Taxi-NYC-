@@ -1,0 +1,41 @@
+{% extends 'estimation/base.html' %}
+{% load static %}
+{% block title %}Taxi NYC — New York au compteur{% endblock %}
+{% block body %}home landing{% endblock %}
+{% block styles %}<link rel="stylesheet" href="{% static 'estimation/ride.css' %}">{% endblock %}
+{% block content %}
+<div class="journey">
+  <div class="screen">
+    <section class="intro">
+        <img src="{% static 'estimation/nyc.png' %}" alt="" width="1536" height="1024" fetchpriority="high">
+        <div class="wrap">
+            <div class="kicker">Projet de machine learning</div>
+            <h1>New York<br>au compteur<span>.</span></h1>
+            <p>Notre équipe explore les données des taxis jaunes de New York pour comprendre ce qui fait varier le prix et la durée des courses.</p>
+            <a class="discover" id="board" href="#traversee">Embarquer dans le taxi <span aria-hidden="true">↓</span></a>
+        </div>
+    </section>
+    <div class="film" aria-hidden="true">
+        <canvas id="waterfront" data-liberty="{% static 'estimation/liberty.png' %}" data-flatiron="{% static 'estimation/flatiron.png' %}" data-times="{% static 'estimation/times.png' %}" data-day="{% static 'estimation/quai.png' %}" data-night="{% static 'estimation/nuit.png' %}"></canvas>
+    </div>
+    <section class="end-scene" id="traversee" aria-labelledby="final-title">
+        <div class="wrap">
+            <div class="ending">
+                <div class="kicker">Taxi NYC · Janvier – avril 2024</div>
+                <h2 id="final-title">Derrière chaque course, une histoire de données<span>.</span></h2>
+                <p>Une distance, une durée, un prix. En rapprochant les courses qui se ressemblent, on voit apparaître des profils de trajets.</p>
+                <a href="#depart" class="return">↑ &nbsp; Revenir au départ</a>
+            </div>
+        </div>
+    </section>
+    <div class="captions" aria-label="Visite illustrée de New York">
+        <article><span>01 / 05 &nbsp; · &nbsp; Taxi NYC</span><h2>Empire State Building</h2><p>À New York, seuls les taxis jaunes peuvent prendre des passagers qui les hèlent dans la rue partout en ville.</p></article>
+        <article><span>02 / 05 &nbsp; · &nbsp; Taxi NYC</span><h2>Statue de la Liberté</h2><p>Sur un taxi jaune, le numéro de licence figure sur le toit et les côtés. On le retrouve aussi sur le reçu.</p></article>
+        <article><span>03 / 05 &nbsp; · &nbsp; Taxi NYC</span><h2>Flatiron Building</h2><p>Au tarif standard, le compteur avance avec la distance au-dessus de 12 mph. Dans les bouchons, c’est le temps qui compte.</p></article>
+        <article><span>04 / 05 &nbsp; · &nbsp; Taxi NYC</span><h2>Times Square</h2><p>Au tarif standard, les courses de nuit entre 20 h et 6 h incluent un supplément de 1 dollar.</p></article>
+        <article><span>05 / 05 &nbsp; · &nbsp; Taxi NYC</span><h2>Pont de Brooklyn</h2><p>Un pourboire en espèces ne figure pas dans les données de la ville. Une valeur à zéro ne signifie donc pas toujours que le chauffeur n’a rien reçu.</p></article>
+    </div>
+  </div>
+</div>
+<script defer src="{% static 'estimation/city.js' %}"></script>
+{% endblock %}

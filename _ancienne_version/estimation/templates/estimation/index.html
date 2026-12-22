@@ -1,0 +1,17 @@
+{% extends 'estimation/tool.html' %}
+{% block result %}
+
+                <div class="estimate-top">
+                    <h2 id="resultat-titre">Montant estimé</h2>
+                    <span>USD</span>
+                </div>
+                {% if model_error %}
+                    <p class="result-status" role="alert">{{ model_error }}</p>
+                {% elif fare is not None %}
+                    <p class="amount" role="status" tabindex="-1" autofocus>{{ fare|floatformat:2 }} <small>$</small></p>
+                {% else %}
+                    <p class="amount placeholder" aria-hidden="true">— <small>$</small></p>
+                    <p class="result-status">Le montant s’affichera après le calcul.</p>
+                {% endif %}
+                <p class="estimate-note">Estimation du total de la course. Le prix réel peut varier.</p>
+{% endblock %}

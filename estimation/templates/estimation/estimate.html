@@ -1,0 +1,68 @@
+{% extends 'estimation/base.html' %}
+{% load static l10n %}
+{% block title %}Estimer un prix, Taxi NYC{% endblock %}
+{% block body %}tool svr{% endblock %}
+{% block content %}
+<div class="page-head">
+    <nav class="crumb" aria-label="Fil d’Ariane"><a href="{% url 'axis' 'finance' %}">Finance</a></nav>
+    <h1>Combien va coûter ta course&nbsp;?</h1>
+</div>
+<form class="workbench" method="post" action="{% url 'estimate' %}" data-tool="svr" novalidate>
+    {% csrf_token %}
+    <div class="result">
+        <div class="meter">
+            <div class="meter-face">
+                <span class="meter-label">Total estimé, en dollars</span>
+                <i class="led huge" data-led="fare" data-ghost="888.88" aria-hidden="true">{% if result %}{{ result.fare|floatformat:"2u" }}{% else %}---.--{% endif %}</i>
+                <p class="sr" role="status" data-status>{% if result %}Prix estimé : {{ result.fare|floatformat:2 }} dollars{% endif %}</p>
+                <dl>
+                    <div><dt>Vitesse</dt><dd data-speed>&nbsp;</dd></div>
+                    <div><dt>Par mile</dt><dd data-per-mile>&nbsp;</dd></div>
+                    <div><dt>Par minute</dt><dd data-per-minute>&nbsp;</dd></div>
+                </dl>
+            </div>
+            <button class="print" type="submit"><span class="no-js">Estimer le prix</span><span class="js">Imprimer le reçu</span></button>
+        </div>
+        <div class="receipt-slot"><div class="receipt" hidden></div></div>
+        <p class="notice" data-model-error role="alert"{% if not model_error %} hidden{% endif %}>{{ model_error|default:"" }}</p>
+        <p class="notice" data-unfamiliar role="status"{% if not result.unfamiliar %} hidden{% endif %}><b>Prix peu fiable.</b> Le modèle a vu très peu de trajets comme celui-ci pendant son entraînement.</p>
+        <figure class="chart" data-curve hidden>
+            <figcaption>Prix selon la distance, à vitesse égale. <span>Fais glisser le point.</span></figcaption>
+            <svg aria-hidden="true"></svg>
+        </figure>
+    </div>
+    <div class="controls">
+        {% include 'estimation/slider.html' with field=form.distance min=0.01 max=30 limit=100 step=0.1 unit='mi' %}
+        {% include 'estimation/slider.html' with field=form.duration min=1 max=90 limit=180 step=1 unit='min' %}
+        <div class="slider hour">
+            <label for="id_hour">{{ form.hour.label }}</label>
+            <span class="number"><input type="number" id="id_hour" name="hour" min="0" max="23" step="1" value="{{ form.hour.value }}" required><span>h</span></span>
+            <div class="hours" data-hours hidden aria-hidden="true"></div>
+            <input class="range" type="range" min="0" max="23" step="1" value="{{ form.hour.value }}" aria-label="Heure de départ, curseur">
+            <p class="hour-note" data-hour-note></p>
+            <p class="error" data-error="hour">{{ form.hour.errors.0 }}</p>
+        </div>
+        {% include 'estimation/choices.html' with field=form.weekday %}
+        {% include 'estimation/choices.html' with field=form.month %}
+        <p class="note">Le modèle a appris sur ces quatre mois de 2024, il ne connaît pas les autres.</p>
+        {% include 'estimation/choices.html' with field=form.rate %}
+        {% include 'estimation/choices.html' with field=form.payment %}
+        <p class="note">Les pourboires en espèces ne sont pas enregistrés, donc le total estimé est plus bas.</p>
+        <fieldset class="switches">
+            <legend>Aéroport</legend>
+            <label>{{ form.airport_pickup }}<i></i>{{ form.airport_pickup.label }}</label>
+            <label>{{ form.airport_dropoff }}<i></i>{{ form.airport_dropoff.label }}</label>
+        </fieldset>
+        {% include 'estimation/choices.html' with field=form.passengers %}
+        {% include 'estimation/choices.html' with field=form.vendor %}
+    </div>
+</form>
+<section class="about">
+    <h2>Peut-on s’y fier&nbsp;?</h2>
+    {% if measured %}<p>Testé sur {{ measured.trips|floatformat:"0g" }} vraies courses tirées au hasard de janvier à avril 2024, le SVR se trompe de {{ measured.mean_error|floatformat:2 }}&nbsp;$ en moyenne, et {{ measured.within|floatformat:1 }}&nbsp;% de ses prix sont à {{ measured.tolerance }}&nbsp;$ près.</p>
+    <p>L’écart grandit avec la distance&nbsp;: {{ measured.short_error|floatformat:2 }}&nbsp;$ en moyenne jusqu’à 2 miles, {{ measured.long_error|floatformat:2 }}&nbsp;$ au-delà de 20 miles.</p>{% endif %}
+    <p>Tu as une course terminée&nbsp;? <a href="{% url 'cluster' %}">Trouve son profil</a>.</p>
+</section>
+{% if result %}{{ result|json_script:"result-data" }}{% endif %}
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'estimation/tool-svr.js' %}"></script>{% endblock %}

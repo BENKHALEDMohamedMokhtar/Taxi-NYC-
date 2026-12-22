@@ -1,0 +1,48 @@
+{% extends 'estimation/base.html' %}
+{% load static l10n %}
+{% block title %}Trouver le profil d’une course, Taxi NYC{% endblock %}
+{% block body %}tool kmeans{% endblock %}
+{% block content %}
+<div class="page-head">
+    <nav class="crumb" aria-label="Fil d’Ariane"><a href="{% url 'axis' 'finance' %}">Finance</a></nav>
+    <h1>À quel profil ressemble ta course&nbsp;?</h1>
+</div>
+<form class="workbench" method="post" action="{% url 'cluster' %}" data-tool="kmeans" novalidate>
+    {% csrf_token %}
+    <div class="result">
+        <div class="verdict g{{ result.group|default:0 }}" role="status">
+            <p data-group-label>{% if result %}Groupe {{ result.group }} sur 3{% endif %}</p>
+            <h2 data-group-name>{{ result.name|default:"" }}</h2>
+        </div>
+        <p class="notice" data-model-error role="alert"{% if not model_error %} hidden{% endif %}>{{ model_error|default:"" }}</p>
+        <p class="notice" data-unfamiliar role="status"{% if not result.out_of_bounds %} hidden{% endif %}><b>Course inhabituelle.</b> Au moins une valeur sort de la plage d’entraînement. Le groupe affiché est le plus proche.</p>
+        <div class="space" hidden><canvas aria-hidden="true"></canvas><div class="ticks" aria-hidden="true"></div>
+            <p>Chaque zone de couleur est le territoire d’un groupe. Fais tourner le cube.</p></div>
+        {% if space %}
+        <div class="table-wrap"><table>
+            <caption>Ta course face à la moyenne de chaque groupe</caption>
+            <thead><tr><td></td><th scope="col" class="you">Ta course</th>{% for g in space.groups %}<th scope="col" class="g{{ g.group }}">Groupe {{ g.group }}</th>{% endfor %}</tr></thead>
+            <tbody>
+                <tr><th scope="row">Vitesse, mi/h</th><td class="you" data-m="vitesse_mph">{{ result.vitesse_mph|floatformat:1 }}</td>{% for g in space.groups %}<td class="g{{ g.group }}">{{ g.vitesse_mph|floatformat:1 }}</td>{% endfor %}</tr>
+                <tr><th scope="row">Revenu par mile, $</th><td class="you" data-m="revenu_par_mile">{{ result.revenu_par_mile|floatformat:2 }}</td>{% for g in space.groups %}<td class="g{{ g.group }}">{{ g.revenu_par_mile|floatformat:2 }}</td>{% endfor %}</tr>
+                <tr><th scope="row">Revenu par minute, $</th><td class="you" data-m="revenu_par_minute">{{ result.revenu_par_minute|floatformat:2 }}</td>{% for g in space.groups %}<td class="g{{ g.group }}">{{ g.revenu_par_minute|floatformat:2 }}</td>{% endfor %}</tr>
+                <tr><th scope="row">Part des courses</th><td class="you"></td>{% for g in space.groups %}<td class="g{{ g.group }}">{{ g.share }}&nbsp;%</td>{% endfor %}</tr>
+            </tbody>
+        </table></div>
+        {% endif %}
+    </div>
+    <div class="controls">
+        {% include 'estimation/slider.html' with field=form.distance min=0.01 max=30 limit=100 step=0.1 unit='mi' %}
+        {% include 'estimation/slider.html' with field=form.duration min=1 max=90 limit=180 step=1 unit='min' %}
+        {% include 'estimation/slider.html' with field=form.fare min=0.01 max=100 limit=9999 step=0.5 unit='$' %}
+        {% include 'estimation/slider.html' with field=form.extra min=0 max=15 limit=9999 step=0.25 unit='$' %}
+        {% include 'estimation/slider.html' with field=form.tip min=0 max=30 limit=9999 step=0.25 unit='$' %}
+        <p class="total">Revenu du chauffeur <b data-revenue>{% if result %}{{ result.revenue|floatformat:2 }}&nbsp;${% endif %}</b></p>
+        <button class="button no-js" type="submit">Trouver le profil</button>
+        <p class="note">Tu prépares un trajet&nbsp;? <a href="{% url 'estimate' %}">Estime son prix</a>.</p>
+    </div>
+</form>
+{% if result %}{{ result|json_script:"result-data" }}{% endif %}
+{% if space %}{{ space|json_script:"space-data" }}{% endif %}
+{% endblock %}
+{% block scripts %}<script type="module" src="{% static 'estimation/tool-kmeans.js' %}"></script>{% endblock %}

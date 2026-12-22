@@ -1,0 +1,23 @@
+{% extends 'estimation/base.html' %}
+{% block title %}{{ axe.titre|default:"Axes d’analyse" }} — Taxi NYC{% endblock %}
+{% block content %}
+<div class="wrap directory">
+    <nav class="crumb"><a href="{% url 'home' %}">Accueil</a> / {% if axe %}<a href="{% url 'models' %}">Modèles</a> / {{ axe.titre }}{% else %}Modèles{% endif %}</nav>
+    <header class="banner">
+        <div class="kicker">{% if axe %}Axe d’analyse{% else %}Catalogue des modèles{% endif %}</div>
+        <h1>{{ axe.titre|default:"Axes d’analyse" }}<span>.</span></h1>
+        <p>{% if axe %}Choisis un modèle pour tester une course.{% else %}Sélectionne un axe pour découvrir ses modèles.{% endif %}</p>
+    </header>
+    {% if axe %}
+        {% include 'estimation/cards.html' %}
+    {% else %}
+        {% for a in axes %}
+        <a class="axis-row" href="{% url 'axis' a.slug %}">
+            <span class="number">{{ forloop.counter|stringformat:"02d" }}</span>
+            <div><h2>{{ a.titre }}</h2><p>{{ a.description }}</p></div>
+            <strong>{{ a.modeles|length }} modèle{{ a.modeles|pluralize }}</strong><span class="go">→</span>
+        </a>
+        {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}

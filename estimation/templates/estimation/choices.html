@@ -1,0 +1,5 @@
+<fieldset class="choices">
+    <legend>{{ field.label }}</legend>
+    <div class="chips">{% for option in field %}<label>{{ option.tag }}<span>{{ option.choice_label }}</span></label>{% endfor %}</div>
+    <p class="error" data-error="{{ field.name }}">{{ field.errors.0 }}</p>
+</fieldset>

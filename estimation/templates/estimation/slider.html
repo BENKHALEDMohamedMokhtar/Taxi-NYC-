@@ -1,0 +1,7 @@
+{% load l10n %}
+<div class="slider{% if field.errors %} bad{% endif %}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    <span class="number"><input type="number" name="{{ field.html_name }}" id="{{ field.id_for_label }}" value="{{ field.value|default_if_none:''|unlocalize }}" min="{{ min }}" max="{{ limit }}" step="0.01" inputmode="decimal"{% if field.field.required %} required{% endif %} aria-describedby="{{ field.name }}-error"><span>{{ unit }}</span></span>
+    <input class="range" type="range" min="{{ min }}" max="{{ max }}" step="{{ step }}" value="{{ field.value|default_if_none:0|unlocalize }}" aria-label="{{ field.label }}, curseur">
+    <p class="error" id="{{ field.name }}-error" data-error="{{ field.name }}">{{ field.errors.0 }}</p>
+</div>
